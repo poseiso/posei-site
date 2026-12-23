@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480">
+  <style>
+    @media (prefers-color-scheme: light) {
+      rect { filter: url(#paper) brightness(.68) contrast(3.2); }
+    }
+  </style>
+  <defs>
+    <filter id="paper" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <!-- Several scales of cotton fibres, lit from the side like cold-pressed paper. -->
+      <feTurbulence type="fractalNoise" baseFrequency=".065 .105" numOctaves="4" seed="12" stitchTiles="stitch" result="fibres"/>
+      <feColorMatrix in="fibres" type="luminanceToAlpha" result="height"/>
+      <feDiffuseLighting in="height" surfaceScale="1.6" diffuseConstant="1" lighting-color="#ffffff" result="relief">
+        <feDistantLight azimuth="235" elevation="55"/>
+      </feDiffuseLighting>
+      <feTurbulence type="fractalNoise" baseFrequency=".012 .018" numOctaves="2" seed="7" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feBlend in="relief" mode="soft-light"/>
+    </filter>
+  </defs>
+  <rect width="480" height="480" filter="url(#paper)"/>
+</svg>

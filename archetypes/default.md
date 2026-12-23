@@ -1,6 +1,6 @@
 ---
-title: "{{ replace .Name "-" " " | title }}"
-date: {{ .Date }}
-draft: true
+title: "{{ replace .File.ContentBaseName "-" " " | title }}"
+summary: ""
+date: {{ .Date | time.Format "2006-01-02" }}
 ---
 

@@ -1,0 +1,6 @@
+{{- /* Publishes a small forwarding page at each old address in data/redirects.toml. */ -}}
+{{- range $from, $view := hugo.Data.redirects }}
+  {{- $to := printf "%s#%s" site.Home.Permalink $view }}
+  {{- $html := printf `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Posei</title><link rel="canonical" href="%[1]s"><meta http-equiv="refresh" content="0; url=%[1]s"></head><body><a href="%[1]s">This page has moved</a></body></html>` $to }}
+  {{- (resources.FromString (printf "%s/index.html" $from) $html).Publish }}
+{{- end -}}

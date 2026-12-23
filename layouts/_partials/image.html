@@ -1,0 +1,11 @@
+{{- /* Finds an image beside the entry. Photos are turned upright, capped in width, and re-encoded without metadata. */ -}}
+{{- $image := .page.Resources.Get .src }}
+{{- if not $image }}{{ errorf "%s: image %q is not in the entry's folder" .page.Path .src }}{{ end }}
+{{- $type := $image.MediaType.SubType }}
+{{- if in (slice "jpeg" "png" "tiff" "bmp") $type }}
+  {{- $image = $image.Filter images.AutoOrient }}
+  {{- $image = $image.Process (printf "%s webp q84" (cond (gt $image.Width .width) (printf "resize %dx" .width) "")) }}
+{{- end }}
+{{- $size := dict "width" 0 "height" 0 }}
+{{- if ne $type "svg" }}{{ $size = dict "width" $image.Width "height" $image.Height }}{{ end }}
+{{- return merge $size (dict "src" $image.RelPermalink) }}
