@@ -1,0 +1,8 @@
+{{- /* [text](/poems/border-of-life/) opens that entry on this site. */ -}}
+{{- $href := .Destination }}
+{{- if strings.HasPrefix $href "/" }}
+  {{- with site.GetPage (strings.TrimSuffix "/" $href) }}{{ $href = printf "#%s" (strings.TrimPrefix "/" .Path) }}
+  {{- else }}{{ errorf "%s: link to missing page %q" $.PageInner.Path $.Destination }}{{ end }}
+{{- end -}}
+<a href="{{ $href | safeURL }}">{{ .Text }}</a>
+{{- /**/ -}}

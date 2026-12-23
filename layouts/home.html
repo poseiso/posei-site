@@ -1,0 +1,121 @@
+{{- partial "redirects.html" . -}}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f8f5ef" />
+    <title>Posei — Sovereign of the Stars</title>
+    <script>
+      // Apply the saved palette before paint, including on a direct link to a poem.
+      const systemTheme = matchMedia("(prefers-color-scheme: dark)");
+      let savedTheme = null;
+      try {
+        const stored = localStorage.getItem("posei-theme");
+        if (stored === "light" || stored === "dark") savedTheme = stored;
+      } catch { /* The theme still works when browser storage is unavailable. */ }
+      document.documentElement.dataset.theme = savedTheme || (systemTheme.matches ? "dark" : "light");
+      document.querySelector('meta[name="theme-color"]').content = document.documentElement.dataset.theme === "dark" ? "#1b1a24" : "#f8f5ef";
+    </script>
+    <link rel="icon" href="assets/star.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="wash.js" defer></script>
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="site-shell">
+      <header class="site-header">
+        <a class="wordmark" href="#home" aria-label="Posei home">POSEI</a>
+        <div class="header-tools">
+          <nav aria-label="Main navigation">
+            <a class="paint-link" href="#blog">Blog</a>
+            <a class="paint-link" href="#poems">Poems</a>
+            <a class="paint-link" href="#art">Art</a>
+            <a class="paint-link" href="#about">About</a>
+            <a class="paint-link" href="#friends">Friends</a>
+          </nav>
+          <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Dark theme" aria-pressed="false" title="Switch to moonlight" hidden>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <defs><mask id="crescent"><rect width="24" height="24" fill="white"/><circle class="moon-cutout" cx="18" cy="6" r="7" fill="black"/></mask></defs>
+              <g class="sun-rays" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+              <circle class="theme-disc" cx="12" cy="12" r="4.5" mask="url(#crescent)" fill="none" stroke="currentColor" stroke-width="1.2"/>
+            </svg>
+            <span class="theme-label" aria-hidden="true">Daylight</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="main" class="paper-sheet" tabindex="-1">
+        <div class="painted-world" aria-hidden="true">
+          <svg class="hero-paint" viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <filter id="wet-edge" x="-40%" y="-40%" width="180%" height="180%">
+                <feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="3" seed="12" result="noise" />
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="85" xChannelSelector="R" yChannelSelector="G" />
+                <feGaussianBlur stdDeviation="9" />
+              </filter>
+              <radialGradient id="wet-pigment">
+                <stop offset="0.64" stop-color="white" />
+                <stop offset="0.88" stop-color="white" stop-opacity=".82" />
+                <stop offset="1" stop-color="white" stop-opacity="0" />
+              </radialGradient>
+              <mask id="bloom" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1200" height="1200">
+                <g filter="url(#wet-edge)" fill="url(#wet-pigment)">
+                  <circle class="bloom-seed" cx="485" cy="285" r="950" />
+                  <circle class="bloom-seed" cx="735" cy="590" r="950" />
+                  <circle class="bloom-seed" cx="330" cy="665" r="950" />
+                </g>
+              </mask>
+            </defs>
+            <image href="assets/garden.svg" width="1000" height="1000" mask="url(#bloom)" />
+          </svg>
+          <img class="bottom-paint" src="assets/garden.svg" alt="" width="1000" height="1000" />
+        </div>
+        <div data-page="home" data-title="Sovereign of the Stars" class="folio">
+          <header class="folio-intro hero-copy">
+            <h1 tabindex="-1">POSEI</h1>
+            <p class="home-tagline">Sovereign of the Stars</p>
+          </header>
+          <section aria-labelledby="latest-title">
+            <h2 class="eyebrow" id="latest-title">Lately</h2>
+            <ul class="home-latest-list">
+              {{- range slice (slice "blog" "Blog") (slice "poems" "Poem") }}
+              {{- $kind := index . 1 }}
+              {{- with site.GetPage (index . 0) }}{{ range first 1 .RegularPages.ByDate.Reverse }}
+              <li><a href="{{ printf "#%s" (strings.TrimPrefix "/" .Path) | safeURL }}"><span class="home-kind">{{ $kind }}</span><span class="home-entry"><strong>{{ .Title }}</strong>{{ with .RawSummary }}<span>{{ . }}</span>{{ end }}</span><span aria-hidden="true">↗</span></a></li>
+              {{- end }}{{ end }}
+              {{- end }}
+              <li><div><span class="home-kind">Making</span><span class="home-entry"><strong><a class="home-inline-link" href="#art">Watercolor</a> and <button class="home-soon" type="button" aria-describedby="writing-note">writing</button></strong><span class="home-soon-note" id="writing-note">No public work as of now ;D</span></span></div></li>
+            </ul>
+          </section>
+        </div>
+
+        {{- range slice "blog" "poems" "art" }}
+          {{- with site.GetPage . }}{{ partial "section.html" . }}{{ end }}
+        {{- end }}
+        {{- with site.GetPage "about" }}
+        <section data-page="about" data-title="About" class="inner-page" hidden aria-labelledby="about-title">
+          <h1 id="about-title" tabindex="-1">{{ .Title }}</h1>
+          <div class="prose">{{ .Content }}</div>
+        </section>
+        {{- end }}
+{{ partial "friends.html" . }}      </main>
+
+      <footer class="site-footer">
+        <div><a class="wordmark" href="#home">POSEI</a><a class="email-link" href="mailto:contact@posei.me">contact@posei.me</a></div>
+      </footer>
+      <div class="studio-controls" aria-label="Motion preview controls">
+        <div>
+          <button id="replay" type="button"><span aria-hidden="true">↻</span> Replay the bloom</button>
+          <span class="control-divider" aria-hidden="true">/</span>
+          <button id="motion" type="button" aria-pressed="false">Pause motion</button>
+        </div>
+      </div>
+      <p id="motion-status" class="sr-only" role="status"></p>
+      <noscript><p class="no-script">Turning the pages here needs JavaScript.</p></noscript>
+    </div>
+
+  </body>
+</html>

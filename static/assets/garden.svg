@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1000 1000" fill="none">
+  <style>
+    /* Embedded SVGs inherit the page's color-scheme, including manual changes. */
+    @media (prefers-color-scheme: dark) {
+      #indigo stop:nth-child(1) { stop-color: #394462; }
+      #indigo stop:nth-child(2) { stop-color: #687497; }
+      #indigo stop:nth-child(3) { stop-color: #9290b7; }
+      #lilac stop:nth-child(1) { stop-color: #8e7fa8; }
+      #pink stop:nth-child(1) { stop-color: #ba789c; }
+      #pink stop:nth-child(2) { stop-color: #ae809b; }
+      #petal stop:nth-child(1) { stop-color: #8d6686; }
+      #petal stop:nth-child(2) { stop-color: #c09aaf; }
+      #petal stop:nth-child(3) { stop-color: #e7d8dc; }
+      #petal stop:nth-child(4) { stop-color: #b4afc8; }
+      #petal-pink stop:nth-child(2) { stop-color: #bc8aa7; }
+      #petal-pink stop:nth-child(3) { stop-color: #d2adc4; }
+      #leaf stop:nth-child(1) { stop-color: #4a566e; }
+      #leaf stop:nth-child(2) { stop-color: #7a8da3; }
+      .pigment-core { fill: #35405b; }
+      .branches { stroke: #9690a4; }
+      .ink-stars { fill: #d5c5dc; stroke: #d5c5dc; }
+      .moon-crescent { fill: #ddcec2; }
+    }
+  </style>
+  <defs>
+    <filter id="wash" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".018 .026" numOctaves="4" seed="7" result="flow"/>
+      <feDisplacementMap in="SourceGraphic" in2="flow" scale="39" xChannelSelector="R" yChannelSelector="G" result="paint"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".35" numOctaves="3" seed="3" result="grain"/>
+      <feColorMatrix in="grain" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .45 .52"/>
+      <feComposite in="paint" operator="in"/>
+      <feGaussianBlur stdDeviation=".5"/>
+    </filter>
+    <filter id="edge" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feTurbulence baseFrequency=".045" numOctaves="3" seed="14" result="t"/>
+      <feDisplacementMap in="SourceGraphic" in2="t" scale="7" xChannelSelector="R" yChannelSelector="G" result="p"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="3" result="g"/>
+      <feColorMatrix in="g" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .3 .65"/>
+      <feComposite in="p" operator="in"/>
+    </filter>
+    <radialGradient id="indigo"><stop stop-color="#283653" stop-opacity=".88"/><stop offset=".55" stop-color="#566888" stop-opacity=".74"/><stop offset="1" stop-color="#a1a8bd" stop-opacity=".14"/></radialGradient>
+    <radialGradient id="blue"><stop stop-color="#5c7b99" stop-opacity=".8"/><stop offset=".65" stop-color="#839bb1" stop-opacity=".6"/><stop offset="1" stop-color="#bdc6d2" stop-opacity=".08"/></radialGradient>
+    <radialGradient id="lilac"><stop stop-color="#9990b2" stop-opacity=".64"/><stop offset=".75" stop-color="#bdb3c9" stop-opacity=".45"/><stop offset="1" stop-color="#d5cbd7" stop-opacity="0"/></radialGradient>
+    <radialGradient id="pink"><stop stop-color="#d5a0b5" stop-opacity=".7"/><stop offset=".7" stop-color="#e5bdc7" stop-opacity=".5"/><stop offset="1" stop-color="#f0d7d6" stop-opacity=".05"/></radialGradient>
+    <linearGradient id="petal" x1="0" y1="0" x2="0" y2="-77" gradientUnits="userSpaceOnUse"><stop stop-color="#be8ea8"/><stop offset=".3" stop-color="#edcbd3"/><stop offset=".75" stop-color="#fbf3ea"/><stop offset="1" stop-color="#e5dce5"/></linearGradient>
+    <linearGradient id="petal-pink" x1="0" y1="0" x2="0" y2="-77" gradientUnits="userSpaceOnUse"><stop stop-color="#b47597"/><stop offset=".4" stop-color="#dfadbf"/><stop offset="1" stop-color="#f3d8dc"/></linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="73" y2="-34" gradientUnits="userSpaceOnUse"><stop stop-color="#354960"/><stop offset=".58" stop-color="#667f96"/><stop offset="1" stop-color="#a2b2bc"/></linearGradient>
+    <linearGradient id="moon" x1="660" y1="270" x2="850" y2="450" gradientUnits="userSpaceOnUse"><stop stop-color="#a4b7c7" stop-opacity=".3"/><stop offset=".5" stop-color="#435875" stop-opacity=".6"/><stop offset="1" stop-color="#798fa8" stop-opacity=".3"/></linearGradient>
+    <path id="petal-shape" d="M0 6C-5-10-29-26-29-44-34-61-21-77-10-71-7-82 12-80 18-68 34-75 38-53 29-39 24-21 6-8 0 6Z"/>
+    <g id="leaf-shape"><path d="M0 0C22-33 44-45 78-35 63-6 33 8 0 0Z" fill="url(#leaf)"/><path d="m3-1 60-27" stroke="#d2d4cf" stroke-opacity=".46" stroke-width="1"/></g>
+    <g id="flower" filter="url(#edge)">
+      <g fill="url(#petal)">
+        <use xlink:href="#petal-shape" transform="rotate(-8) scale(.93 1.04)"/>
+        <use xlink:href="#petal-shape" transform="rotate(64) scale(.92 .88)"/>
+        <use xlink:href="#petal-shape" transform="rotate(136) scale(1.08 1)"/>
+        <use xlink:href="#petal-shape" transform="rotate(208) scale(.85 1.04)"/>
+        <use xlink:href="#petal-shape" transform="rotate(280) scale(1 .94)"/>
+      </g>
+      <g stroke="#a57b95" stroke-width=".8" opacity=".46"><path d="M-3-10-13-50M8-5 34-24M10 7 44 24M0 8-10 53M-9 4-45 16M-9-7-39-32"/></g>
+      <circle r="16" fill="#6e566c" opacity=".66"/>
+      <g stroke="#d1b1a0" stroke-width="1.3"><path d="M0 0-9-21M0 0 6-22M0 0 17-14M0 0 23 0M0 0 17 18M0 0 2 24M0 0-13 18M0 0-24 6M0 0-20-10"/></g>
+      <g fill="#f4dbb1"><circle cx="-9" cy="-21" r="2.7"/><circle cx="6" cy="-22" r="2.5"/><circle cx="17" cy="-14" r="2.2"/><circle cx="23" r="2.6"/><circle cx="17" cy="18" r="2.5"/><circle cx="2" cy="24" r="2.3"/><circle cx="-13" cy="18" r="2.5"/><circle cx="-24" cy="6" r="2"/><circle cx="-20" cy="-10" r="2.7"/></g>
+      <g fill="#e7bdba"><circle cx="-4" cy="-6" r="3"/><circle cx="7" cy="4" r="2.5"/><circle cx="-6" cy="7" r="2.7"/><circle cx="5" cy="-6" r="2"/></g>
+    </g>
+    <g id="star"><path d="M0-28 3-4 22 0 3 3 0 27-3 3-22 0-3-4Z" fill="#f8eedf"/><path d="M0-44V43M-31 0H31" stroke="#f8eedf" stroke-width=".7"/><circle r="5" fill="#ffeed3" opacity=".5"/></g>
+  </defs>
+
+  <!-- Broad, overlapping translucent pigment deposits. -->
+  <g filter="url(#wash)">
+    <path d="M275 97 321 83 355 110 398 73 436 106 476 62 507 89 527 154 578 182 569 233 612 278 594 321 632 362 591 428 557 471 478 463 439 508 405 461 343 483 313 438 275 392 296 338 257 297 280 251 243 210 270 169Z" fill="url(#lilac)"/>
+    <path d="M425 91 486 125 496 169 554 176 564 218 621 237 604 288 643 333 613 382 638 427 579 478 575 531 513 553 465 519 409 538 392 483 349 458 379 403 349 363 388 312 359 270 397 226 377 176 416 143Z" fill="url(#indigo)"/>
+    <path class="pigment-core" d="M384 198 447 196 473 230 507 216 540 267 507 306 550 344 526 390 551 429 507 466 475 441 431 471 400 429 426 397 393 358 406 318 374 276Z" fill="#273650" opacity=".56"/>
+    <path d="m322 264 41 18 5 46-29 28 33 47-23 41-46-14-23-38-49-13 16-42-25-35 29-25 29 8Z" fill="url(#blue)"/>
+    <path d="m580 399 52-32 48 28 62-22 25 54 54 8 27 64 44 28-19 55 53 38-15 58-54 31-22 57-60-10-34 48-49-32-44 11-32-64-59-23 22-55-32-39 25-64-21-34Z" fill="url(#indigo)"/>
+    <path d="m843 399 67 26-14 62 46 45-36 49 42 53-16 58 35 51-36 64-67-29-29 24-59-29 16-60-24-34 31-53-12-58 47-44Z" fill="url(#blue)"/>
+    <path d="m608 597 42 3 36 58-26 33 23 49-23 43-45-8-27 36-46-12-28-44 23-42-12-53 40-22Z" fill="url(#lilac)"/>
+    <path d="m692 241 43-49 47 17 52-35 29 33 56 11 4 58 41 26-33 44 7 65-64 7-33 40-65-29-50 12-19-54-30-32 31-42Z" fill="url(#blue)"/>
+    <path d="m592 130 44-24 38 19 7 44 44 28-14 47-40 15-16 56-49-12-26-54-34-24 24-44Z" fill="url(#pink)"/>
+    <path d="m358 440 39-20 24 31 51-2 11 35 43 26-17 48-44 14-25 49-40-29-42 13-14-35-31-12 17-50-12-41Z" fill="url(#pink)"/>
+    <path d="m762 686 40-8 39 22-5 31 49 28-13 38-37 13-18 34-41-20-25 17-36-19 12-40-26-23 30-36Z" fill="url(#pink)"/>
+    <path d="m260 574 34 14 11 39 42 12-10 42-36 19-26-29-33 2-21-37 20-28Z" fill="url(#lilac)"/>
+    <path d="m458 613 25 29 36-6 16 40-22 28-28-7-18 28-38-14-3-38Z" fill="url(#blue)"/>
+    <ellipse cx="557" cy="534" rx="124" ry="90" fill="url(#blue)"/>
+    <ellipse cx="898" cy="728" rx="68" ry="139" fill="url(#lilac)"/>
+    <ellipse cx="524" cy="92" rx="92" ry="114" fill="url(#blue)" opacity=".45"/>
+  </g>
+
+  <!-- The observatory's imperfect orbit and moon. -->
+  <g stroke="#a18c88" stroke-width=".7" opacity=".65"><ellipse cx="570" cy="436" rx="263" ry="294" transform="rotate(-25 570 436)"/><path d="M260 430C279 742 600 916 910 681M352 230C585 98 824 195 914 433M556 80V722M318 370H918"/><circle cx="566" cy="438" r="173" stroke-dasharray="2 11" opacity=".5"/></g>
+  <circle cx="764" cy="334" r="108" fill="url(#moon)" filter="url(#wash)"/>
+  <path class="moon-crescent" d="M804 233C702 204 635 315 680 397 718 464 814 458 861 382 795 438 718 410 700 349 682 293 729 242 804 233Z" fill="#f8f1e4" opacity=".78" filter="url(#edge)"/>
+  <circle cx="769" cy="337" r="109" stroke="#e4d7bf" stroke-width="1.1" opacity=".8"/>
+
+  <!-- Branches wander outside the wash. -->
+  <g class="branches" stroke="#595565" stroke-linecap="round">
+    <path d="M998 909C867 786 842 667 655 562S420 646 256 698" stroke-width="2.2"/>
+    <path d="M900 782C830 631 844 487 906 376M802 681C694 704 612 798 525 830M667 568C668 507 623 469 578 428M659 578C567 631 450 633 397 722M531 637C459 664 370 637 338 586M847 697C907 717 933 698 985 666" stroke-width="1.2"/>
+    <path d="M853 724C879 792 859 855 900 955M728 679C725 783 668 828 654 887M432 669C346 753 245 758 178 729M819 583C827 502 795 471 775 448" stroke-width=".75"/>
+  </g>
+  <g filter="url(#edge)">
+    <use xlink:href="#leaf-shape" transform="translate(844 709) rotate(15) scale(1.2)"/>
+    <use xlink:href="#leaf-shape" transform="translate(837 691) rotate(-123) scale(1.1)"/>
+    <use xlink:href="#leaf-shape" transform="translate(872 764) rotate(72) scale(1.3)"/>
+    <use xlink:href="#leaf-shape" transform="translate(868 754) rotate(185) scale(.95)"/>
+    <use xlink:href="#leaf-shape" transform="translate(779 646) rotate(-74) scale(1.4)"/>
+    <use xlink:href="#leaf-shape" transform="translate(761 658) rotate(137) scale(1.1)"/>
+    <use xlink:href="#leaf-shape" transform="translate(685 585) rotate(-118)"/>
+    <use xlink:href="#leaf-shape" transform="translate(656 567) rotate(190) scale(.9)"/>
+    <use xlink:href="#leaf-shape" transform="translate(606 592) rotate(110) scale(1.2)"/>
+    <use xlink:href="#leaf-shape" transform="translate(562 622) rotate(174) scale(.92)"/>
+    <use xlink:href="#leaf-shape" transform="translate(503 645) rotate(94) scale(.72)"/>
+    <use xlink:href="#leaf-shape" transform="translate(708 712) rotate(146) scale(.88)"/>
+    <use xlink:href="#leaf-shape" transform="translate(679 741) rotate(50) scale(.7)"/>
+    <use xlink:href="#leaf-shape" transform="translate(837 552) rotate(-93) scale(.86)"/>
+    <use xlink:href="#leaf-shape" transform="translate(850 501) rotate(175) scale(.7)"/>
+    <use xlink:href="#leaf-shape" transform="translate(934 706) rotate(-40) scale(.8)"/>
+    <use xlink:href="#leaf-shape" transform="translate(885 850) rotate(145) scale(.8)"/>
+    <use xlink:href="#leaf-shape" transform="translate(623 492) rotate(198) scale(.65)"/>
+  </g>
+  <use xlink:href="#flower" transform="translate(676 562) rotate(-11) scale(1.08)"/>
+  <use xlink:href="#flower" transform="translate(802 633) rotate(25) scale(.99)"/>
+  <use xlink:href="#flower" transform="translate(750 747) rotate(73) scale(.64)"/>
+  <use xlink:href="#flower" transform="translate(891 520) rotate(-26) scale(.64)"/>
+  <use xlink:href="#flower" transform="translate(583 490) rotate(9) scale(.47)"/>
+  <use xlink:href="#flower" transform="translate(901 794) rotate(40) scale(.43)"/>
+  <use xlink:href="#flower" transform="translate(423 303) rotate(40) scale(.4)"/>
+
+  <g fill="url(#petal-pink)" filter="url(#edge)">
+    <use xlink:href="#petal-shape" transform="translate(899 429) rotate(19) scale(.4 .56)"/>
+    <use xlink:href="#petal-shape" transform="translate(555 687) rotate(-71) scale(.29 .4)"/>
+    <use xlink:href="#petal-shape" transform="translate(469 570) rotate(-27) scale(.34 .4)"/>
+    <use xlink:href="#petal-shape" transform="translate(858 869) rotate(77) scale(.35 .43)"/>
+    <use xlink:href="#petal-shape" transform="translate(374 722) rotate(-21) scale(.23 .3)"/>
+    <use xlink:href="#petal-shape" transform="translate(622 805) rotate(67) scale(.2 .27)"/>
+    <use xlink:href="#petal-shape" transform="translate(261 587) rotate(-51) scale(.23 .27)"/>
+    <use xlink:href="#petal-shape" transform="translate(704 168) rotate(45) scale(.22 .28)"/>
+    <use xlink:href="#petal-shape" transform="translate(956 586) rotate(70) scale(.26 .4)"/>
+  </g>
+
+  <g fill="#50627f" opacity=".42" filter="url(#edge)"><path d="m267 246 8-14 16 7-4 16-15 6ZM357 153l16-9 12 21-14 15-15-5ZM594 91l12-7 11 13-4 12-15-3ZM231 414l9-8 13 5-4 18-13-2ZM431 740l9-13 14 8-1 12-15 5ZM952 330l13-5 11 11-8 17-13-5Z"/></g>
+  <g fill="#565b7a" opacity=".55"><circle cx="299" cy="196" r="2.3"/><circle cx="325" cy="454" r="1.5"/><circle cx="379" cy="515" r="2.7"/><circle cx="241" cy="537" r="1.2"/><circle cx="466" cy="741" r="2"/><circle cx="551" cy="782" r="1.7"/><circle cx="610" cy="847" r="2"/><circle cx="858" cy="912" r="2"/><circle cx="914" cy="867" r="2.5"/><circle cx="939" cy="458" r="2"/><circle cx="619" cy="169" r="2"/><circle cx="349" cy="235" r="2"/><circle cx="292" cy="723" r="1.5"/></g>
+  <g fill="#f8ebd5" opacity=".88"><circle cx="480" cy="187" r="2"/><circle cx="440" cy="220" r="1.3"/><circle cx="489" cy="257" r="1.8"/><circle cx="518" cy="333" r="2"/><circle cx="465" cy="385" r="1.6"/><circle cx="557" cy="284" r="1.4"/><circle cx="455" cy="296" r="2"/><circle cx="540" cy="423" r="2"/><circle cx="489" cy="453" r="1.7"/><circle cx="578" cy="487" r="1.9"/><circle cx="620" cy="373" r="2.3"/><circle cx="751" cy="292" r="2"/><circle cx="790" cy="363" r="1.3"/><circle cx="818" cy="318" r="2"/><circle cx="761" cy="394" r="2"/><circle cx="742" cy="491" r="1.8"/><circle cx="915" cy="636" r="2"/><circle cx="859" cy="681" r="1.8"/></g>
+  <use xlink:href="#star" transform="translate(556 224) scale(.88)"/>
+  <use xlink:href="#star" transform="translate(514 368) scale(1.05)"/>
+  <use xlink:href="#star" transform="translate(469 290) scale(.48)"/>
+  <use xlink:href="#star" transform="translate(790 329) scale(.48)"/>
+  <use xlink:href="#star" transform="translate(860 420) scale(.59)"/>
+  <g class="ink-stars" stroke="#3e415e" stroke-width=".8" fill="#3e415e"><path d="M438 821v50m-15-25h30"/><path d="m438 832 3 11 8 3-8 2-3 12-2-12-9-2 9-3Z"/><path d="M893 262v38m-12-19h24"/><path d="m893 271 2 8 7 2-7 2-2 9-2-9-6-2 6-2Z"/></g>
+</svg>

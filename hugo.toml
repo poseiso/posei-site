@@ -1,0 +1,21 @@
+baseURL = "https://posei.me/"
+locale = "en"
+title = "Posei"
+# Everything is rendered into one page; script.js turns the views.
+disableKinds = ["taxonomy", "term", "rss", "sitemap", "404"]
+# Dates are days, not moments: an entry dated today must show whatever the build server's clock says.
+buildFuture = true
+pluralizeListTitles = false
+
+[[cascade]]
+  [cascade.build]
+    render = "never"
+    publishResources = false
+  [cascade.target]
+    path = "{/blog,/blog/**,/poems,/poems/**,/art,/art/**,/about}"
+
+[markup.goldmark.parser]
+  autoHeadingID = false
+  wrapStandAloneImageWithinParagraph = false
+[markup.goldmark.extensions.typographer]
+  disable = true

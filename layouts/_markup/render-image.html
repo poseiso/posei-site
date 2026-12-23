@@ -1,0 +1,16 @@
+{{- $src := .Destination | safeURL }}
+{{- $size := "" }}{{ $tall := false }}{{ $portrait := false }}
+{{- if not (or (strings.HasPrefix .Destination "http") (strings.HasPrefix .Destination "/")) }}
+  {{- $image := partial "image.html" (dict "page" .PageInner "src" .Destination "width" 1800) }}
+  {{- $src = $image.src }}
+  {{- if $image.width }}
+    {{- $size = printf ` width="%d" height="%d"` $image.width $image.height | safeHTMLAttr }}
+    {{- $portrait = gt $image.height $image.width }}
+    {{- $tall = gt $image.height (mul $image.width 1.5) }}
+  {{- end }}
+{{- end }}
+{{- if and .IsBlock (eq .PageInner.Section "art") -}}
+<figure class="art-photo{{ if $portrait }} art-piece{{ end }}"><a href="{{ $src }}" aria-label="Open the full image"><img src="{{ $src }}"{{ $size }} loading="lazy" alt="{{ .PlainText }}" /></a></figure>
+{{- else -}}
+{{ if .IsBlock }}<p>{{ end }}<img src="{{ $src }}"{{ $size }} loading="lazy" alt="{{ .PlainText }}"{{ if $tall }} class="tall"{{ end }} />{{ if .IsBlock }}</p>{{ end }}
+{{- end }}

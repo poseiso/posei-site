@@ -1,0 +1,42 @@
+
+{{- /* One list page (blog, poems or art), followed by each of its entries. */ -}}
+{{- $section := .Section }}
+{{- $pages := .RegularPages.ByDate.Reverse }}
+        <section data-page="{{ $section }}" data-title="{{ .Title }}" class="inner-page" hidden aria-labelledby="{{ $section }}-title">
+          <h1 id="{{ $section }}-title" tabindex="-1">{{ .Title }}</h1>
+          {{- range $pages.GroupByDate "2006" }}
+          <section aria-labelledby="{{ $section }}-{{ .Key }}">
+            <h2 class="entry-year" id="{{ $section }}-{{ .Key }}">{{ .Key }}</h2>
+            <ul class="entry-list">
+              {{- range .Pages }}
+              <li><a href="{{ printf "#%s" (strings.TrimPrefix "/" .Path) | safeURL }}">
+                {{- $entry := . }}
+                {{- with .Params.thumbnail }}
+                {{- $image := partial "image.html" (dict "page" $entry "src" . "width" 480) }}
+                <img src="{{ $image.src }}" width="{{ $image.width }}" height="{{ $image.height }}" loading="lazy" alt="" />
+                {{- else }}
+                <img src="assets/art/branch.webp" width="480" height="303" loading="lazy" alt="" />
+                {{- end }}
+                <span>
+                  <strong>{{ .Title }}</strong>
+                  <span class="entry-meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time> · {{ with .Params.medium }}{{ . }}{{ else }}{{ .WordCount }} word{{ if ne .WordCount 1 }}s{{ end }} · {{ .ReadingTime }} min{{ if ne .ReadingTime 1 }}s{{ end }}{{ end }}</span>
+                  {{- if eq $section "blog" }}{{ with .RawSummary }}
+                  <span class="entry-summary">{{ . }}</span>
+                  {{- end }}{{ end }}
+                </span>
+              </a></li>
+              {{- end }}
+            </ul>
+          </section>
+          {{- end }}
+        </section>
+        {{- range $pages }}
+        {{- $id := printf "entry-%s-%s" $section .File.ContentBaseName }}
+        <article data-page="{{ strings.TrimPrefix "/" .Path }}" data-title="{{ .Title }}" class="inner-page{{ if eq $section "poems" }} poem-page{{ end }}" hidden aria-labelledby="{{ $id }}">
+          <a class="back-link paint-link" href="#{{ $section }}">← Back to {{ $section }}</a>
+          <p class="eyebrow">{{ if eq $section "poems" }}A poem / {{ else }}{{ with .Params.medium }}{{ . }} / {{ end }}{{ end }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time></p>
+          <h1 id="{{ $id }}" tabindex="-1">{{ .Title }}</h1>
+          <div class="{{ if eq $section "poems" }}poem-body{{ else if eq $section "blog" }}prose post-body{{ else }}prose art-body{{ end }}">
+{{ .Content }}          </div>
+        </article>
+        {{- end }}
