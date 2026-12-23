@@ -11,10 +11,71 @@ const titles = Object.fromEntries(pages.map((page) => [page.dataset.page, page.d
 let manuallyPaused = false;
 let navigation = 0;
 let bloomTimer;
+let kitsuTimer;
 let activeWash;
 let lastPress = null;
 let requestedTheme = root.dataset.theme;
 const motionOff = () => reducedMotion.matches || manuallyPaused;
+
+// Cached snapshot helpers so transitions don't re-parse CSS or re-allocate 2D canvases.
+let snapshotSheet;
+let snapshotCssText;
+let customProps;
+const reusableCanvases = new Map();
+
+function getCustomProps(palette) {
+  if (!customProps) {
+    customProps = [];
+    for (const property of palette) {
+      if (property.startsWith("--")) customProps.push(property);
+    }
+  }
+  return customProps;
+}
+
+function attachSnapshotStyles(shadow) {
+  if (snapshotCssText === undefined) {
+    snapshotCssText = [...document.styleSheets].map((sheet) => [...sheet.cssRules].map((rule) => rule.cssText).join("\n")).join("\n")
+      + "\n*, *::before, *::after { animation: none !important; transition: none !important; pointer-events: none !important; }";
+    if ("adoptedStyleSheets" in shadow && typeof CSSStyleSheet === "function") {
+      try {
+        const sheet = new CSSStyleSheet();
+        sheet.replaceSync(snapshotCssText);
+        snapshotSheet = sheet;
+      } catch {
+        snapshotSheet = null;
+      }
+    }
+  }
+  if (snapshotSheet) {
+    shadow.adoptedStyleSheets = [snapshotSheet];
+  } else {
+    const styles = document.createElement("style");
+    styles.textContent = snapshotCssText;
+    shadow.append(styles);
+  }
+}
+
+// Clone only the visible layout shell and active view, skipping hidden pages and their media.
+function cloneVisibleBody() {
+  const clone = body.cloneNode(false);
+  const shell = document.querySelector(".site-shell");
+  if (!shell) return body.cloneNode(true);
+  const shellClone = shell.cloneNode(false);
+  for (const child of shell.children) {
+    if (child.id === "main") {
+      const mainClone = child.cloneNode(false);
+      for (const node of child.children) {
+        if (!node.hasAttribute("data-page") || !node.hidden) mainClone.append(node.cloneNode(true));
+      }
+      shellClone.append(mainClone);
+    } else if (!child.hidden) {
+      shellClone.append(child.cloneNode(true));
+    }
+  }
+  clone.append(shellClone);
+  return clone;
+}
 
 function applyTheme() {
   root.dataset.theme = requestedTheme;
@@ -60,9 +121,17 @@ function washSeeds(origin, width, height) {
   }
   // Scale time so the last dry spot is reached at about 0.85, however the blooms fell.
   let latest = 0;
-  for (let x = 0; x <= width; x += width / 24) {
-    for (let y = 0; y <= height; y += height / 16) {
-      latest = Math.max(latest, Math.min(...seeds.map(([seedX, seedY, delay, speed]) => delay + Math.hypot(x - seedX, y - seedY) * speed)));
+  const stepX = width / 24;
+  const stepY = height / 16;
+  for (let x = 0; x <= width; x += stepX) {
+    for (let y = 0; y <= height; y += stepY) {
+      let earliest = Infinity;
+      for (let i = 0; i < seeds.length; i++) {
+        const [seedX, seedY, delay, speed] = seeds[i];
+        const t = delay + Math.hypot(x - seedX, y - seedY) * speed;
+        if (t < earliest) earliest = t;
+      }
+      if (earliest > latest) latest = earliest;
     }
   }
   return { seeds: seeds.flat(), spread: 0.85 / Math.max(latest, 1e-3) };
@@ -78,12 +147,17 @@ function washInks(palette) {
 }
 
 function washCanvas(className, parent, source) {
-  const canvas = document.createElement("canvas");
-  canvas.className = className;
-  canvas.width = source.width;
-  canvas.height = source.height;
-  parent.append(canvas);
-  return canvas.getContext("2d", { alpha: false });
+  let entry = reusableCanvases.get(className);
+  if (!entry) {
+    const canvas = document.createElement("canvas");
+    canvas.className = className;
+    entry = { canvas, context: canvas.getContext("2d", { alpha: false }) };
+    reusableCanvases.set(className, entry);
+  }
+  if (entry.canvas.width !== source.width) entry.canvas.width = source.width;
+  if (entry.canvas.height !== source.height) entry.canvas.height = source.height;
+  parent.append(entry.canvas);
+  return entry.context;
 }
 
 async function reveal(update, { origin, pigment = 1, duration = 760 } = {}) {
@@ -94,7 +168,7 @@ async function reveal(update, { origin, pigment = 1, duration = 760 } = {}) {
   const height = root.clientHeight;
   renderer.prepare({
     width, height,
-    scale: Math.min(devicePixelRatio || 1, 1.25),
+    scale: Math.min(0.4, 560 / Math.max(width, height, 1)),
     ...washSeeds(origin, width, height),
     random: [0, 1, 2, 3].map(() => Math.random() * 100),
     stroke: (Math.random() - 0.5) * 1.2,
@@ -111,21 +185,19 @@ async function reveal(update, { origin, pigment = 1, duration = 760 } = {}) {
   const oldLayer = document.createElement("div");
   oldLayer.className = "wash-layer wash-old";
   const palette = getComputedStyle(root);
-  for (const property of palette) {
-    if (property.startsWith("--")) oldLayer.style.setProperty(property, palette.getPropertyValue(property));
+  for (const property of getCustomProps(palette)) {
+    oldLayer.style.setProperty(property, palette.getPropertyValue(property));
   }
   oldLayer.style.colorScheme = palette.colorScheme;
   const snapshot = document.createElement("div");
   snapshot.className = "wash-snapshot";
   const shadow = snapshot.attachShadow({ mode: "closed" });
-  const styles = document.createElement("style");
-  styles.textContent = [...document.styleSheets].map((sheet) => [...sheet.cssRules].map((rule) => rule.cssText).join("\n")).join("\n")
-    + "\n*, *::before, *::after { animation: none !important; transition: none !important; pointer-events: none !important; }";
-  const oldPage = body.cloneNode(true);
+  attachSnapshotStyles(shadow);
+  const oldPage = cloneVisibleBody();
   oldPage.dataset.theme = root.dataset.theme;
   oldPage.style.width = `${width}px`;
   oldPage.style.translate = `0 ${-scrollY}px`;
-  shadow.append(styles, oldPage);
+  shadow.append(oldPage);
   oldLayer.append(snapshot);
   wash.append(oldLayer);
 
@@ -133,17 +205,17 @@ async function reveal(update, { origin, pigment = 1, duration = 760 } = {}) {
   // Pigment follows the palette being revealed.
   const dark = root.dataset.theme === "dark";
   const inks = washInks(getComputedStyle(root));
+  renderer.begin({ dark, pigment, inks });
   const oldMask = washCanvas("wash-mask", oldLayer, renderer.canvas);
   const glow = dark ? washCanvas("wash-glow", oldLayer, renderer.canvas) : null;
   const paint = (time) => {
-    const frame = { time, dark, pigment, inks };
-    renderer.draw({ ...frame, mode: 1 });
+    renderer.draw({ time, mode: 1 });
     oldMask.drawImage(renderer.canvas, 0, 0);
     if (glow) {
-      renderer.draw({ ...frame, mode: 2 });
+      renderer.draw({ time, mode: 2 });
       glow.drawImage(renderer.canvas, 0, 0);
     }
-    renderer.draw({ ...frame, mode: 0 });
+    renderer.draw({ time, mode: 0 });
   };
   paint(0);
   body.append(wash);
@@ -193,9 +265,10 @@ function updateMotion() {
 
 function bloom() {
   clearTimeout(bloomTimer);
+  const wasBlooming = body.classList.contains("blooming");
   body.classList.remove("blooming");
   if (motionOff()) return;
-  void body.offsetWidth;
+  if (wasBlooming) void body.offsetWidth;
   body.classList.add("blooming");
   bloomTimer = setTimeout(() => body.classList.remove("blooming"), 3300);
 }
@@ -285,13 +358,23 @@ window.addEventListener("hashchange", () => navigate());
 });
 
 const friendButtons = [...document.querySelectorAll(".friend-list button")];
+const kitsuPanel = document.getElementById("friend-kitsu");
 friendButtons.forEach((button) => {
   button.addEventListener("click", () => {
     // One friend at a time; pressing the open one closes it.
     friendButtons.forEach((other) => {
       const open = other === button && button.getAttribute("aria-expanded") === "false";
       other.setAttribute("aria-expanded", String(open));
-      document.getElementById(other.getAttribute("aria-controls")).hidden = !open;
+      const panel = document.getElementById(other.getAttribute("aria-controls"));
+      panel.hidden = !open;
+      if (panel === kitsuPanel) {
+        clearTimeout(kitsuTimer);
+        panel.classList.remove("blooming");
+        if (open && !motionOff()) {
+          panel.classList.add("blooming");
+          kitsuTimer = setTimeout(() => panel.classList.remove("blooming"), 3000);
+        }
+      }
     });
   });
 });

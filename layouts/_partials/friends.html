@@ -21,11 +21,11 @@
               <div class="friend-detail friend-kitsu" id="friend-kitsu" hidden>
                 <svg viewBox="0 0 820 1091" role="img" aria-label="A watercolor of Kitsu: long red hair and fox ears, laughing with eyes closed, inside a wreath of blue flowers">
                   <defs>
-                    <mask id="kitsu-bloom" maskUnits="userSpaceOnUse" x="0" y="0" width="820" height="1091">
-                      <g filter="url(#wet-edge)" fill="url(#wet-pigment)">
-                        <circle class="kitsu-seed" cx="400" cy="480" r="1100" />
-                        <circle class="kitsu-seed" cx="640" cy="250" r="1100" />
-                        <circle class="kitsu-seed" cx="230" cy="800" r="1100" />
+                    <mask id="kitsu-bloom" maskUnits="userSpaceOnUse" x="0" y="0" width="820" height="1091" shape-rendering="optimizeSpeed">
+                      <g fill="url(#wet-pigment)">
+                        <g transform="translate(400 480)"><use class="kitsu-seed" href="#bloom-blotch-1" /></g>
+                        <g transform="translate(640 250)"><use class="kitsu-seed" href="#bloom-blotch-2" /></g>
+                        <g transform="translate(230 800)"><use class="kitsu-seed" href="#bloom-blotch-3" /></g>
                       </g>
                     </mask>
                   </defs>

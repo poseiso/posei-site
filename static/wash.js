@@ -28,18 +28,16 @@ float noise(vec2 p) {
   vec2 u = f * f * (3. - 2. * f);
   return mix(mix(hash(i), hash(i + vec2(1., 0.)), u.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), u.x), u.y);
 }
-float fbm(vec2 p) {
-  float sum = 0.;
-  float amplitude = .5;
-  for (int i = 0; i < 5; i++) {
-    sum += amplitude * noise(p);
-    p = p * 2.03 + 17.17;
-    amplitude *= .5;
-  }
-  return sum / .97;
+float fbm3(vec2 p) {
+  float sum = .5 * noise(p);
+  p = p * 2.03 + 17.17;
+  sum += .25 * noise(p);
+  p = p * 2.03 + 17.17;
+  sum += .125 * noise(p);
+  return sum / .875;
 }`;
 
-// Arrival time (0 to 1), packed into two bytes, plus cloudy mottling and hue.
+// Arrival time (r), cloudy mottling (g), hue (b), and granulation grain (a).
 const WASH_FIELD = `
 precision highp float;
 varying vec2 vUv;
@@ -51,7 +49,7 @@ uniform float uScale;
 ${WASH_NOISE}
 void main() {
   vec2 p = vec2(vUv.x, 1. - vUv.y) * uSize;
-  vec2 warp = vec2(fbm(p * .003 + uRandom.xy), fbm(p * .003 + uRandom.zw)) - .5;
+  vec2 warp = vec2(fbm3(p * .003 + uRandom.xy), fbm3(p * .003 + uRandom.zw)) - .5;
   vec2 q = p + warp * 180.;
   float arrival = 9.;
   for (int i = 0; i < 4; i++) {
@@ -61,7 +59,7 @@ void main() {
       float r = length(v);
       vec2 direction = v / max(r, 1.);
       // Broad lobes and soft scallops, like the cauliflower edge of a bloom; no sharp fingers.
-      float lobes = fbm(direction * 1.1 + seed.xy * .013) - .5;
+      float lobes = fbm3(direction * 1.1 + seed.xy * .013) - .5;
       float scallops = noise(direction * 7. + vec2(r * .002, seed.y * .01));
       float reach = r * (1. + .7 * lobes) * (1. - .1 * scallops);
       arrival = min(arrival, seed.z + reach * seed.w);
@@ -69,18 +67,17 @@ void main() {
   }
   arrival *= uScale;
   vec2 s = vec2(dot(p, uStroke), dot(p, vec2(-uStroke.y, uStroke.x)));
-  arrival += .04 * (fbm(vec2(s.x * .003, s.y * .012) + uRandom.yz) - .5);
-  arrival += .02 * (fbm(p * .02 + uRandom.xw) - .5) + .012 * (fbm(p * .06 + uRandom.zx) - .5);
-  arrival = clamp(arrival, 0., .9999);
-  float high = floor(arrival * 255.) / 255.;
-  gl_FragColor = vec4(high, fract(arrival * 255.), fbm(p * .0055 + uRandom.wx + 3.), fbm(p * .0021 + uRandom.zy + 9.));
+  arrival += .04 * (fbm3(vec2(s.x * .003, s.y * .012) + uRandom.yz) - .5);
+  arrival += .02 * (fbm3(p * .02 + uRandom.xw) - .5) + .012 * (noise(p * .06 + uRandom.zx) - .5);
+  arrival = clamp(arrival, 0., 1.);
+  float grain = noise(p * .09) * .6 + noise(p * .21) * .4;
+  gl_FragColor = vec4(arrival, fbm3(p * .0055 + uRandom.wx + 3.), fbm3(p * .0021 + uRandom.zy + 9.), grain);
 }`;
 
 const WASH_FRAME = `
-precision highp float;
+precision mediump float;
 varying vec2 vUv;
 uniform sampler2D uField;
-uniform vec2 uFieldSize;
 uniform float uTime;
 uniform float uMode;
 uniform float uDark;
@@ -89,20 +86,13 @@ uniform vec3 uInkA;
 uniform vec3 uInkB;
 uniform vec3 uInkC;
 uniform vec3 uInkEdge;
-${WASH_NOISE}
-vec4 texel(vec2 at) {
-  vec4 f = texture2D(uField, (at + .5) / uFieldSize);
-  return vec4(f.r + f.g / 255., f.b, f.a, 0.);
-}
 void main() {
-  // Bilinear by hand: the packed arrival time cannot be filtered by the GPU.
-  vec2 t = vUv * uFieldSize - .5;
-  vec2 i = floor(t);
-  vec2 f = fract(t);
-  vec4 field = mix(mix(texel(i), texel(i + vec2(1., 0.)), f.x), mix(texel(i + vec2(0., 1.)), texel(i + 1.), f.x), f.y);
-  float arrival = field.x;
-  float mottle = field.y;
-  float hue = field.z;
+  // Single hardware-filtered lookup: arrival (r), mottle (g), hue (b), grain (a).
+  vec4 field = texture2D(uField, vUv);
+  float arrival = field.r;
+  float mottle = field.g;
+  float hue = field.b;
+  float grain = field.a;
 
   const float build = .34;
   // Water floods out quickly, then slows as it soaks in.
@@ -117,8 +107,6 @@ void main() {
   float bleed = smoothstep(-.03, .025, age);
   float fresh = bleed * (1. - smoothstep(0., .85, age / build + (mottle - .5) * .7));
   float rim = smoothstep(-.015, .02, age) * (1. - smoothstep(.02, .1, age));
-  // Granulation: soft clumps several pixels wide.
-  float grain = noise(gl_FragCoord.xy * .1) * .6 + noise(gl_FragCoord.xy * .3) * .4;
   float paint = (fresh * (.82 + .36 * grain) * .5 + rim * .16) * uPigment * (1. - ending);
   vec3 ink = mix(mix(uInkA, uInkB, smoothstep(.35, .65, hue)), uInkC, .7 * smoothstep(.55, .8, mottle));
   ink = mix(ink, uInkEdge, .5 * rim);
@@ -141,17 +129,20 @@ function createWashRenderer() {
     gl.compileShader(shader);
     return gl.getShaderParameter(shader, gl.COMPILE_STATUS) ? shader : null;
   };
+  const vertexShader = compile(gl.VERTEX_SHADER, WASH_VERTEX);
+  if (!vertexShader) return null;
+
   const program = (fragment) => {
-    const vertexShader = compile(gl.VERTEX_SHADER, WASH_VERTEX);
     const fragmentShader = compile(gl.FRAGMENT_SHADER, fragment);
-    if (!vertexShader || !fragmentShader) return null;
+    if (!fragmentShader) return null;
     const linked = gl.createProgram();
     gl.attachShader(linked, vertexShader);
     gl.attachShader(linked, fragmentShader);
+    gl.bindAttribLocation(linked, 0, "aPosition");
     gl.linkProgram(linked);
     if (!gl.getProgramParameter(linked, gl.LINK_STATUS)) return null;
     const uniforms = {};
-    return { linked, position: gl.getAttribLocation(linked, "aPosition"), at: (name) => (uniforms[name] ??= gl.getUniformLocation(linked, name)) };
+    return { linked, at: (name) => (uniforms[name] ??= gl.getUniformLocation(linked, name)) };
   };
   const fieldProgram = program(WASH_FIELD);
   const frameProgram = program(WASH_FRAME);
@@ -160,57 +151,67 @@ function createWashRenderer() {
   const quad = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, quad);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
   const field = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D, field);
-  for (const [key, value] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) {
+  for (const [key, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) {
     gl.texParameteri(gl.TEXTURE_2D, key, value);
   }
   const framebuffer = gl.createFramebuffer();
-  let fieldSize = [1, 1];
+  let fieldSize = [0, 0];
+  let frameBound = false;
 
-  const draw = (target) => {
-    gl.useProgram(target.linked);
-    gl.bindBuffer(gl.ARRAY_BUFFER, quad);
-    gl.enableVertexAttribArray(target.position);
-    gl.vertexAttribPointer(target.position, 2, gl.FLOAT, false, 0, 0);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  };
+  const frameTimeLoc = frameProgram.at("uTime");
+  const frameModeLoc = frameProgram.at("uMode");
 
   return {
     canvas,
-    // Paint the arrival map for one transition. Sizes are CSS pixels; the map is half resolution.
+    // Paint the arrival map for one transition. Sizes are CSS pixels; the map is quarter resolution.
     prepare({ width, height, scale, seeds, random, stroke, spread = 1 }) {
-      canvas.width = Math.max(1, Math.round(width * scale));
-      canvas.height = Math.max(1, Math.round(height * scale));
-      fieldSize = [Math.max(1, Math.ceil(width / 2)), Math.max(1, Math.ceil(height / 2))];
-      gl.bindTexture(gl.TEXTURE_2D, field);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, fieldSize[0], fieldSize[1], 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      const targetWidth = Math.max(1, Math.round(width * scale));
+      const targetHeight = Math.max(1, Math.round(height * scale));
+      if (canvas.width !== targetWidth) canvas.width = targetWidth;
+      if (canvas.height !== targetHeight) canvas.height = targetHeight;
+
+      const fw = Math.max(1, Math.ceil(width / 4));
+      const fh = Math.max(1, Math.ceil(height / 4));
       gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
-      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, field, 0);
-      gl.viewport(0, 0, fieldSize[0], fieldSize[1]);
+      if (fieldSize[0] !== fw || fieldSize[1] !== fh) {
+        fieldSize = [fw, fh];
+        gl.bindTexture(gl.TEXTURE_2D, field);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, fw, fh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, field, 0);
+      }
+      gl.viewport(0, 0, fw, fh);
       gl.useProgram(fieldProgram.linked);
       gl.uniform2f(fieldProgram.at("uSize"), width, height);
       gl.uniform4fv(fieldProgram.at("uSeeds"), seeds);
       gl.uniform4fv(fieldProgram.at("uRandom"), random);
       gl.uniform2f(fieldProgram.at("uStroke"), Math.cos(stroke), Math.sin(stroke));
       gl.uniform1f(fieldProgram.at("uScale"), spread);
-      draw(fieldProgram);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      frameBound = false;
     },
-    // mode 0: what the live (new) page keeps; 1: what the old copy keeps; 2: moonlit pigment to add.
-    draw({ mode, time, dark, pigment, inks }) {
+    // Upload per-transition uniforms once before the frame loop starts.
+    begin({ dark, pigment, inks }) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.useProgram(frameProgram.linked);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, field);
       gl.uniform1i(frameProgram.at("uField"), 0);
-      gl.uniform2f(frameProgram.at("uFieldSize"), fieldSize[0], fieldSize[1]);
-      gl.uniform1f(frameProgram.at("uTime"), time);
-      gl.uniform1f(frameProgram.at("uMode"), mode);
       gl.uniform1f(frameProgram.at("uDark"), dark ? 1 : 0);
       gl.uniform1f(frameProgram.at("uPigment"), pigment);
       for (const [name, color] of Object.entries(inks)) gl.uniform3fv(frameProgram.at(name), color);
-      draw(frameProgram);
+      frameBound = true;
+    },
+    // mode 0: what the live (new) page keeps; 1: what the old copy keeps; 2: moonlit pigment to add.
+    draw({ mode, time, dark, pigment, inks }) {
+      if (!frameBound) this.begin({ dark, pigment, inks });
+      gl.uniform1f(frameTimeLoc, time);
+      gl.uniform1f(frameModeLoc, mode);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     },
   };
 }

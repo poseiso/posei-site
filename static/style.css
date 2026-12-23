@@ -60,6 +60,7 @@
   --wash-ink-c: #c58ea6;
   --wash-ink-edge: #3e415e;
   --image-brightness: 1;
+  --paper-texture: url("assets/paper-light.webp");
   --paper-blend: multiply;
   --paper-texture-opacity: .08;
   --paper-texture-size: 360px;
@@ -106,6 +107,7 @@
   --wash-ink-c: #a07095;
   --wash-ink-edge: #8c6fa8;
   --image-brightness: .85;
+  --paper-texture: url("assets/paper-dark.webp");
   --paper-blend: overlay;
   --paper-texture-opacity: .12;
   --paper-texture-size: 480px;
@@ -118,14 +120,16 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; background: var(--pape
 body { position: relative; isolation: isolate; min-height: 100vh; margin: 0; color: var(--ink); background: var(--paper); font-family: var(--mono); font-size: var(--text-body); line-height: 1.75; }
 body::after {
   content: "";
-  position: absolute;
+  position: fixed;
   inset: 0;
   z-index: 9;
   pointer-events: none;
   opacity: var(--paper-texture-opacity);
-  background: url("assets/paper.svg") repeat;
+  background: var(--paper-texture) repeat;
   background-size: var(--paper-texture-size);
   mix-blend-mode: var(--paper-blend);
+  contain: strict;
+  will-change: transform;
 }
 a { color: inherit; text-decoration: none; }
 button { color: inherit; font: inherit; }
@@ -164,19 +168,22 @@ main:focus, h1:focus { outline: none; }
 nav { display: flex; gap: 36px; }
 nav a { font-size: var(--text-ui); letter-spacing: .16em; text-transform: uppercase; }
 .paint-link { position: relative; isolation: isolate; }
-/* The stroke keeps its shape: a wet edge travels along it on the way in, and it dries away on the way out. */
-.paint-link::after { content: ""; position: absolute; z-index: -1; left: -5px; right: -5px; bottom: 1px; height: 8px; background: var(--paint-underline); clip-path: polygon(0 37%, 20% 15%, 42% 28%, 61% 0, 78% 23%, 100% 8%, 96% 71%, 77% 88%, 57% 71%, 23% 100%, 3% 80%); opacity: 0; mask: linear-gradient(90deg, #000 45.5%, transparent 54.5%) 100% 0 / 220% 100% no-repeat; transition: opacity .4s ease, mask-position 0s .4s; }
-.paint-link:hover::after, .paint-link:focus-visible::after, .paint-link[aria-current="page"]::after { opacity: 1; mask-position: 0 0; transition: opacity .1s, mask-position .55s cubic-bezier(.3,.1,.3,1); }
+/* The stroke sweeps in along the GPU compositor and dries away in place. */
+.paint-link::after { content: ""; position: absolute; z-index: -1; left: -5px; right: -5px; bottom: 1px; height: 8px; background: var(--paint-underline); clip-path: polygon(0 37%, 20% 15%, 42% 28%, 61% 0, 78% 23%, 100% 8%, 96% 71%, 77% 88%, 57% 71%, 23% 100%, 3% 80%); opacity: 0; transform: scaleX(0); transform-origin: left center; will-change: transform, opacity; transition: opacity .4s ease, transform 0s .4s; }
+.paint-link:hover::after, .paint-link:focus-visible::after, .paint-link[aria-current="page"]::after { opacity: 1; transform: scaleX(1); transition: opacity .1s, transform .55s cubic-bezier(.3,.1,.3,1); }
 
 .painted-world { position: absolute; inset: 0; overflow: hidden; clip-path: var(--sheet-outline); pointer-events: none; z-index: -1; }
+.paint-dark { display: none; }
+[data-theme="dark"] .paint-light { display: none; }
+[data-theme="dark"] .paint-dark { display: block; }
 .hero-paint { position: absolute; width: 770px; max-width: none; height: auto; top: -130px; left: calc(50% - 150px); opacity: .65; }
 .bottom-paint { position: absolute; width: 730px; max-width: none; bottom: -305px; left: -255px; transform: rotate(138deg); opacity: .24; }
-.bloom-seed { r: 950px; }
+.bloom-seed { transform-origin: 0 0; }
 body:not(.blooming) .hero-paint > image { mask: none; }
 .blooming .bloom-seed { animation: pigment-bloom 2.7s cubic-bezier(.18,.48,.27,1) both; }
-.blooming .bloom-seed:nth-child(2) { animation-delay: .22s; }
-.blooming .bloom-seed:nth-child(3) { animation-delay: .48s; }
-@keyframes pigment-bloom { 0% { r: 0; opacity: .1; } 23% { opacity: .65; } 100% { r: 950px; opacity: 1; } }
+.blooming g:nth-child(2) > .bloom-seed { animation-delay: .22s; }
+.blooming g:nth-child(3) > .bloom-seed { animation-delay: .48s; }
+@keyframes pigment-bloom { 0% { transform: scale(0) rotate(-6deg); opacity: .1; } 23% { opacity: .65; } 100% { transform: scale(1.2) rotate(0deg); opacity: 1; } }
 
 .eyebrow { font-size: var(--text-meta); letter-spacing: .15em; text-transform: uppercase; color: var(--muted); }
 .blooming .hero-copy { animation: words-arrive 1.3s .3s both; }
@@ -203,8 +210,9 @@ body[data-view="home"] .site-footer { border-top-color: transparent; }
 .home-latest-list { list-style: none; margin: 0; padding: 0; }
 .home-latest-list li { border-top: 1px solid var(--line); }
 .home-latest-list li > * { display: grid; grid-template-columns: 110px minmax(0, 1fr) 28px; gap: 20px; align-items: baseline; padding: 18px 0; }
-.home-latest-list li > a { transition: background .5s; }
-.home-latest-list li > a:hover { background: linear-gradient(95deg, var(--row-wash), transparent); }
+.home-latest-list li > a { position: relative; isolation: isolate; }
+.home-latest-list li > a::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(95deg, var(--row-wash), transparent); opacity: 0; transition: opacity .5s; }
+.home-latest-list li > a:hover::before { opacity: 1; }
 .home-kind { font-size: var(--text-meta); color: var(--muted); }
 .home-entry strong { display: block; font-family: var(--serif); font-size: var(--text-card-h); font-weight: 400; line-height: 1.25; letter-spacing: var(--serif-track); }
 .home-entry > span { display: block; margin-top: 4px; font-size: var(--text-caption); color: var(--intro); }
@@ -218,6 +226,7 @@ body[data-view="home"] .site-footer { border-top-color: transparent; }
 .studio-controls button > span { padding-right: 4px; font-size: 15px; }
 .control-divider { margin: 0 15px; opacity: .5; }
 
+[data-page] { contain: layout style; }
 .inner-page { min-height: 65vh; }
 body[data-view]:not([data-view="home"]) .hero-paint { opacity: .17; }
 .back-link { font-size: var(--text-meta); color: var(--muted); display: inline-block; margin-bottom: 56px; }
@@ -231,13 +240,13 @@ body[data-view]:not([data-view="home"]) .hero-paint { opacity: .17; }
 .entry-list strong { font-family: var(--serif); font-size: var(--text-card-h); font-weight: 400; line-height: 1.3; }
 .entry-list a:hover strong { text-decoration: underline 1px var(--accent); text-underline-offset: 6px; }
 .entry-list a { display: grid; padding: 12px 0; grid-template-columns: 180px minmax(0, 1fr); gap: 34px; align-items: center; }
-.entry-list img { width: 100%; height: auto; filter: brightness(var(--image-brightness)); }
+.entry-list img { width: 100%; height: auto; }
 .entry-meta, .entry-summary { display: block; font-size: var(--text-caption); }
 .entry-meta { color: var(--muted); }
 .entry-summary { margin-top: 4px; color: var(--intro); }
 .art-photo { margin: 42px 0 0; }
 .art-piece { max-width: 520px; }
-.art-photo img { width: 100%; height: auto; filter: brightness(var(--image-brightness)); }
+.art-photo img { width: 100%; height: auto; }
 .poem-page { padding-left: 30px; }
 .poem-body { margin-top: 45px; font-family: var(--serif); font-size: var(--text-poem); line-height: 1.72; }
 .poem-body p + p { margin-top: 28px; }
@@ -263,18 +272,21 @@ body[data-view]:not([data-view="home"]) .hero-paint { opacity: .17; }
 .friend-list button { display: block; grid-column: 1; justify-self: start; padding: 10px 0; border: 0; background: none; font-family: var(--serif); font-size: var(--text-section-h); line-height: 1.3; text-align: left; }
 /* Kitsu's painting blooms into the sheet in place of the background flowers. */
 .friend-kitsu { position: relative; margin: -150px -58px 0 -40px; padding: 0; text-align: center; }
-.friend-kitsu svg { width: 100%; height: auto; margin-bottom: -48px; opacity: .92; filter: brightness(var(--image-brightness)); pointer-events: none; }
+.friend-kitsu svg { width: 100%; height: auto; margin-bottom: -48px; opacity: .92; pointer-events: none; }
+.friend-kitsu:not(.blooming) svg > image { mask: none; }
 .friend-kitsu p, .friend-badge { position: relative; animation: words-arrive 1.2s 1.1s both; }
 .friend-badge { display: inline-block; margin-top: 12px; }
-.kitsu-seed { animation: kitsu-bloom 2.4s cubic-bezier(.18,.48,.27,1) both; }
-.kitsu-seed:nth-child(2) { animation-delay: .25s; }
-.kitsu-seed:nth-child(3) { animation-delay: .5s; }
-@keyframes kitsu-bloom { from { r: 0; opacity: .1; } 25% { opacity: .7; } to { r: 1100px; opacity: 1; } }
+.kitsu-seed { transform-origin: 0 0; }
+.friend-kitsu.blooming .kitsu-seed { animation: kitsu-bloom 2.4s cubic-bezier(.18,.48,.27,1) both; }
+.friend-kitsu.blooming g:nth-child(2) > .kitsu-seed { animation-delay: .25s; }
+.friend-kitsu.blooming g:nth-child(3) > .kitsu-seed { animation-delay: .5s; }
+@keyframes kitsu-bloom { from { transform: scale(0) rotate(-6deg); opacity: .1; } 25% { opacity: .7; } to { transform: scale(1.25) rotate(0deg); opacity: 1; } }
 .hero-paint { transition: opacity 1s; }
 body[data-view="friends"]:has(#friend-kitsu:not([hidden])) .hero-paint { opacity: 0; }
 .friend-list button:hover, .friend-list button[aria-expanded="true"] { text-decoration: underline 1px var(--accent); text-underline-offset: 8px; }
 .friend-detail { grid-column: 2; grid-row: 1 / -1; padding-top: 14px; }
-.friend-detail > img { width: 100%; max-width: 380px; height: auto; margin-bottom: 20px; filter: brightness(var(--image-brightness)); }
+.friend-detail > img { width: 100%; max-width: 380px; height: auto; margin-bottom: 20px; }
+:root[data-theme="dark"] :is(.entry-list img, .art-photo img, .friend-kitsu svg, .friend-detail > img) { filter: brightness(var(--image-brightness)); }
 
 /* Drawings without a background get a wash behind them. */
 .friend-portrait { position: relative; isolation: isolate; margin-top: -110px; text-align: center; }
@@ -297,7 +309,7 @@ body[data-view="friends"]:has(#friend-kitsu:not([hidden])) .hero-paint { opacity
  * stays clickable underneath.
  */
 .reveal-wash { display: contents; }
-.wash-layer { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+.wash-layer { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; contain: strict; }
 .wash-layer * { pointer-events: none; }
 .wash-new { z-index: 40; mix-blend-mode: multiply; }
 .wash-old { z-index: 41; isolation: isolate; mix-blend-mode: plus-lighter; }
