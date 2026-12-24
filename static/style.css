@@ -74,6 +74,7 @@
   --text-caption: 14px;
   --text-lead: 15px;
   --text-body: 16px;
+  --text-prose: 18px;
   --text-poem: 25px;
   --text-card-h: 27px;
   --text-section-h: 35px;
@@ -120,7 +121,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; background: var(--pape
 body { position: relative; isolation: isolate; min-height: 100vh; margin: 0; color: var(--ink); background: var(--paper); font-family: var(--mono); font-size: var(--text-body); line-height: 1.75; }
 body::after {
   content: "";
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 9;
   pointer-events: none;
@@ -129,7 +130,6 @@ body::after {
   background-size: var(--paper-texture-size);
   mix-blend-mode: var(--paper-blend);
   contain: strict;
-  will-change: transform;
 }
 a { color: inherit; text-decoration: none; }
 button { color: inherit; font: inherit; }
@@ -168,9 +168,9 @@ main:focus, h1:focus { outline: none; }
 nav { display: flex; gap: 36px; }
 nav a { font-size: var(--text-ui); letter-spacing: .16em; text-transform: uppercase; }
 .paint-link { position: relative; isolation: isolate; }
-/* The stroke sweeps in along the GPU compositor and dries away in place. */
-.paint-link::after { content: ""; position: absolute; z-index: -1; left: -5px; right: -5px; bottom: 1px; height: 8px; background: var(--paint-underline); clip-path: polygon(0 37%, 20% 15%, 42% 28%, 61% 0, 78% 23%, 100% 8%, 96% 71%, 77% 88%, 57% 71%, 23% 100%, 3% 80%); opacity: 0; transform: scaleX(0); transform-origin: left center; will-change: transform, opacity; transition: opacity .4s ease, transform 0s .4s; }
-.paint-link:hover::after, .paint-link:focus-visible::after, .paint-link[aria-current="page"]::after { opacity: 1; transform: scaleX(1); transition: opacity .1s, transform .55s cubic-bezier(.3,.1,.3,1); }
+/* The stroke keeps its shape: a wet edge travels along it on the way in, and it dries away on the way out. */
+.paint-link::after { content: ""; position: absolute; z-index: -1; left: -5px; right: -5px; bottom: 1px; height: 8px; background: var(--paint-underline); clip-path: polygon(0 37%, 20% 15%, 42% 28%, 61% 0, 78% 23%, 100% 8%, 96% 71%, 77% 88%, 57% 71%, 23% 100%, 3% 80%); opacity: 0; mask: linear-gradient(90deg, #000 45.5%, transparent 54.5%) 100% 0 / 220% 100% no-repeat; transition: opacity .4s ease, mask-position 0s .4s; }
+.paint-link:hover::after, .paint-link:focus-visible::after, .paint-link[aria-current="page"]::after { opacity: 1; mask-position: 0 0; transition: opacity .1s, mask-position .55s cubic-bezier(.3,.1,.3,1); }
 
 .painted-world { position: absolute; inset: 0; overflow: hidden; clip-path: var(--sheet-outline); pointer-events: none; z-index: -1; }
 .paint-dark { display: none; }
@@ -250,7 +250,7 @@ body[data-view]:not([data-view="home"]) .hero-paint { opacity: .17; }
 .poem-page { padding-left: 30px; }
 .poem-body { margin-top: 45px; font-family: var(--serif); font-size: var(--text-poem); line-height: 1.72; }
 .poem-body p + p { margin-top: 28px; }
-.prose { max-width: 680px; font-size: var(--text-body); line-height: var(--prose-leading); }
+.prose { max-width: 680px; font-family: var(--serif); font-size: var(--text-prose); line-height: var(--prose-leading); }
 .art-body { max-width: none; }
 .art-body > p { max-width: 680px; }
 .prose p + p { margin-top: 22px; }
@@ -354,7 +354,7 @@ body[data-view="friends"]:has(#friend-kitsu:not([hidden])) .hero-paint { opacity
   .page-deck { font-size: calc(var(--text-lead) - 1px); }
   .poem-page { padding-left: 0; }
   .poem-body { font-size: calc(var(--text-poem) - 3px); }
-  .prose { font-size: calc(var(--text-body) - 1px); }
+  .prose { font-size: calc(var(--text-prose) - 1px); }
   .friend-list { display: block; margin-top: 30px; }
   .friend-detail { padding: 6px 0 24px; }
   .friend-portrait { margin-top: 0; }
