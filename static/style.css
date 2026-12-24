@@ -74,6 +74,7 @@
   --text-caption: 14px;
   --text-lead: 15px;
   --text-body: 16px;
+  --text-prose: 18px;
   --text-poem: 25px;
   --text-card-h: 27px;
   --text-section-h: 35px;
@@ -250,7 +251,7 @@ body[data-view]:not([data-view="home"]) .hero-paint { opacity: .17; }
 .poem-page { padding-left: 30px; }
 .poem-body { margin-top: 45px; font-family: var(--serif); font-size: var(--text-poem); line-height: 1.72; }
 .poem-body p + p { margin-top: 28px; }
-.prose { max-width: 680px; font-size: var(--text-body); line-height: var(--prose-leading); }
+.prose { max-width: 680px; font-family: var(--serif); font-size: var(--text-prose); line-height: var(--prose-leading); }
 .art-body { max-width: none; }
 .art-body > p { max-width: 680px; }
 .prose p + p { margin-top: 22px; }
@@ -354,7 +355,7 @@ body[data-view="friends"]:has(#friend-kitsu:not([hidden])) .hero-paint { opacity
   .page-deck { font-size: calc(var(--text-lead) - 1px); }
   .poem-page { padding-left: 0; }
   .poem-body { font-size: calc(var(--text-poem) - 3px); }
-  .prose { font-size: calc(var(--text-body) - 1px); }
+  .prose { font-size: calc(var(--text-prose) - 1px); }
   .friend-list { display: block; margin-top: 30px; }
   .friend-detail { padding: 6px 0 24px; }
   .friend-portrait { margin-top: 0; }
