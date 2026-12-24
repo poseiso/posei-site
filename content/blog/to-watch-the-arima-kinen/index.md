@@ -15,7 +15,7 @@ The Uma Musumes are born to run, that much is very clear, it has been the one fa
 
 But soon, each of them is faced with a deeper question: how do they run? With whom do they run? And most importantly, why do they run in the first place?
 
-Some find their answer quickly. Some struggle. For others, the act of running itself feels like enough, why bother seeking a purpose when the act of running itself already feels like a blessing?
+For some it's a multiple choice with no wrong answer. Some find it after trial and tribulation and for the rest, the act of running itself IS the answer it is a blessing in and of itself so looking for purpose might not even be something that think about.
 
 ## Oguri Cap
 This fatty needs no introduction, loved by everyone and she have her own anime!1!1 (go watch Cinderella Gray). She might be a glutton and seems to be afloat sometimes. However, when it comes to racing she transforms into a force of nature.
@@ -32,7 +32,8 @@ She started to slowly discover her reason, this search for purpose was solidifie
 ![heart pounding](pounding_heart.webp)
 ![emotional](emotional.webp)
 
-No grand explanation is needed. Watching the race stirs something indescribable, emotional, heart-pounding, undeniable. In that moment, her resolve crystallizes:  
+No grand explanation is needed. 
+In that moment the heart, body and mind agree on the same thing.
 
 To become the strongest.  
 To make her supporters proud.  
@@ -41,8 +42,8 @@ To one day run in the Arima Kinen herself.
 ![to run in arima kinen](i_want_to_run.webp)
 
 ## Your Arima Kinen
-This isn’t about telling you to watch the Arima Kinen. It’s about bearing witness to the pinnacle of what you care about.  
+This isn’t about telling you to watch the Arima Kinen. Rather, I'm telling you to witness the pinnacle of what you really care about.  
 
-Whether it’s a competition, a masterpiece, or a finished piece of work, it doesn’t matter. What matters is seeing it at its highest form.  
+Whatever it is: a competition, a masterwork, or just a finished piece of thing, doesn't really matter. What matters is seeing that very thing in its highest form.
 
-Because when you’re uncertain, when your own pursuit of mastery feels shaky, witnessing others give everything at their peak can reignite something in you.
+When you’re uncertain, when your own pursuit of mastery feels shaky and you starts questioning the path itself, witnessing others dedicate entire will spark an ember in you.
