@@ -121,7 +121,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; background: var(--pape
 body { position: relative; isolation: isolate; min-height: 100vh; margin: 0; color: var(--ink); background: var(--paper); font-family: var(--mono); font-size: var(--text-body); line-height: 1.75; }
 body::after {
   content: "";
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 9;
   pointer-events: none;
@@ -130,7 +130,6 @@ body::after {
   background-size: var(--paper-texture-size);
   mix-blend-mode: var(--paper-blend);
   contain: strict;
-  will-change: transform;
 }
 a { color: inherit; text-decoration: none; }
 button { color: inherit; font: inherit; }
