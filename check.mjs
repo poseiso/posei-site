@@ -204,7 +204,7 @@ try {
         assert.ok(await sized.evaluate(() => {
           const paper = document.querySelector("#main").getBoundingClientRect();
           const content = document.querySelector('[data-page]:not([hidden])').getBoundingClientRect();
-          return content.left - paper.left >= 22 && paper.right - content.right >= 22;
+          return content.left - paper.left >= 20 && paper.right - content.right >= 20;
         }), `Content must retain its paper margins at ${width}px on ${route}`);
       }
     }

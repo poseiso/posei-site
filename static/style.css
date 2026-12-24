@@ -325,8 +325,13 @@ body[data-view="friends"]:has(#friend-kitsu:not([hidden])) .hero-paint { opacity
   .folio-intro h1 { font-size: 88px; }
 }
 @media (max-width: 700px) {
-  .site-shell { padding-inline: 18px; }
-  .paper-sheet { margin: 18px 0 32px; padding: 43px 28px 52px; }
+  .site-shell { padding-inline: 20px; }
+  /* The sheet runs to the screen's edges: only its top and bottom stay hand-cut. */
+  .paper-sheet {
+    --sheet-outline: polygon(0 7px, 24% 2px, 51% 5px, 76% 0, 100% 4px, 100% calc(100% - 4px), 74% 100%, 48% calc(100% - 3px), 23% 100%, 0 calc(100% - 5px));
+    margin: 18px -20px 32px;
+    padding: 43px 20px 52px;
+  }
   .site-header { height: 76px; }
   .wordmark { font-size: 23px; }
   .header-tools { gap: 12px; }
@@ -371,8 +376,6 @@ body[data-view="friends"]:has(#friend-kitsu:not([hidden])) .hero-paint { opacity
   .art-photo:not(.art-piece) img { aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 50%; }
 }
 @media (max-width: 380px) {
-  .site-shell { padding-inline: 16px; }
-  .paper-sheet { padding-inline: 25px; }
   nav { gap: 8px; }
   nav a { font-size: clamp(10px, calc(var(--text-ui) - 2px), 11.5px); letter-spacing: .03em; }
   .header-tools { gap: 8px; }
