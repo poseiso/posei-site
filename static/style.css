@@ -168,9 +168,9 @@ main:focus, h1:focus { outline: none; }
 nav { display: flex; gap: 36px; }
 nav a { font-size: var(--text-ui); letter-spacing: .16em; text-transform: uppercase; }
 .paint-link { position: relative; isolation: isolate; }
-/* The stroke sweeps in along the GPU compositor and dries away in place. */
-.paint-link::after { content: ""; position: absolute; z-index: -1; left: -5px; right: -5px; bottom: 1px; height: 8px; background: var(--paint-underline); clip-path: polygon(0 37%, 20% 15%, 42% 28%, 61% 0, 78% 23%, 100% 8%, 96% 71%, 77% 88%, 57% 71%, 23% 100%, 3% 80%); opacity: 0; transform: scaleX(0); transform-origin: left center; will-change: transform, opacity; transition: opacity .4s ease, transform 0s .4s; }
-.paint-link:hover::after, .paint-link:focus-visible::after, .paint-link[aria-current="page"]::after { opacity: 1; transform: scaleX(1); transition: opacity .1s, transform .55s cubic-bezier(.3,.1,.3,1); }
+/* The stroke keeps its shape: a wet edge travels along it on the way in, and it dries away on the way out. */
+.paint-link::after { content: ""; position: absolute; z-index: -1; left: -5px; right: -5px; bottom: 1px; height: 8px; background: var(--paint-underline); clip-path: polygon(0 37%, 20% 15%, 42% 28%, 61% 0, 78% 23%, 100% 8%, 96% 71%, 77% 88%, 57% 71%, 23% 100%, 3% 80%); opacity: 0; mask: linear-gradient(90deg, #000 45.5%, transparent 54.5%) 100% 0 / 220% 100% no-repeat; transition: opacity .4s ease, mask-position 0s .4s; }
+.paint-link:hover::after, .paint-link:focus-visible::after, .paint-link[aria-current="page"]::after { opacity: 1; mask-position: 0 0; transition: opacity .1s, mask-position .55s cubic-bezier(.3,.1,.3,1); }
 
 .painted-world { position: absolute; inset: 0; overflow: hidden; clip-path: var(--sheet-outline); pointer-events: none; z-index: -1; }
 .paint-dark { display: none; }
