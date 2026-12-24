@@ -18,7 +18,7 @@ Tho strangely enough altho it wasn't comfortable it felt right, it was stressful
 
 I used to be feisty. Chased goals relentlessly, then chased a big one: I was making a game. An action RPG (uh oh). Probably my second or third game ever. In hindsight, that's a recipe for disaster, but I didn't know better.
 
-Most people who've tried to make their dream RPG know how emotionally heavy that is in isolation. However, this one was much more than that personally, more than just another throwaway project so when all the signs tell me to throw in the tower for I have failed it doesn't felt like a failure of the project but a failure of me as a person.
+Most people who've tried to make their dream RPG know how emotionally heavy that is in isolation. However, this one was much more than that personally, more than just another throwaway project so when all the signs tell me to throw in the towel for I have failed it didn't feel like a failure of the project but a failure of me as a person.
 
 But this one carried personal weight beyond just the project itself, the kind I want to keep personal. So when it failed, it didn't just fail as a project. It failed as something much closer to the bone.
 
@@ -62,7 +62,7 @@ And it pulled me further. The engine didn't stall. The thing I was afraid of, th
 
 I stood on a sidewalk recently and something felt different. Not a dramatic crossroads, just a shift in the air. And suddenly I sensed possibility in the air once again.  
 
-Still, it's been so long since I went all out. Do I still remember how? Do I still have it in me to *become* rather than just *get by*? If somehow that dog is still in me it would mean that I'm going to face all of those again, the restless night the anxiety and the pain that came from slowly realizing things might not work out despite how much I care about it. 
+Still, it's been so long since I went all out. Do I still remember how? Do I still have it in me to *become* rather than just *get by*? If somehow that dog is still in me it would mean that I'm going to face all of those again, the restless nights, the anxiety and the pain that came from slowly realizing things might not work out despite how much I care about it. 
 
 But whether to remain as bud or to bloom as a flower, the answer is clear enough even with the listed hurdles.
 

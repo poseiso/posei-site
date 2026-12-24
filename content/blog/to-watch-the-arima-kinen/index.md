@@ -15,7 +15,7 @@ The Uma Musumes are born to run, that much is very clear, it has been the one fa
 
 But soon, each of them is faced with a deeper question: how do they run? With whom do they run? And most importantly, why do they run in the first place?
 
-For some it's a multiple choice with no wrong answer. Some find it after trial and tribulation and for the rest, the act of running itself IS the answer it is a blessing in and of itself so looking for purpose might not even be something that think about.
+For some it's a multiple choice with no wrong answer. Some find it after trial and tribulation and for the rest, the act of running itself IS the answer it is a blessing in and of itself so looking for purpose might not even be something they think about.
 
 ## Oguri Cap
 This fatty needs no introduction, loved by everyone and she have her own anime!1!1 (go watch Cinderella Gray). She might be a glutton and seems to be afloat sometimes. However, when it comes to racing she transforms into a force of nature.
@@ -46,4 +46,4 @@ This isn’t about telling you to watch the Arima Kinen. Rather, I'm telling you
 
 Whatever it is: a competition, a masterwork, or just a finished piece of thing, doesn't really matter. What matters is seeing that very thing in its highest form.
 
-When you’re uncertain, when your own pursuit of mastery feels shaky and you starts questioning the path itself, witnessing others dedicate entire will spark an ember in you.
+When you’re uncertain, when your own pursuit of mastery feels shaky and you start questioning the path itself, witnessing others dedicate their entire will spark an ember in you.

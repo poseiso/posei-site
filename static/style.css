@@ -246,6 +246,7 @@ body[data-view]:not([data-view="home"]) .hero-paint { opacity: .17; }
 .entry-summary { margin-top: 4px; color: var(--intro); }
 .art-photo { margin: 42px 0 0; }
 .art-piece { max-width: 520px; }
+.art-photo + p { margin-top: 32px; }
 .art-photo img { width: 100%; height: auto; }
 .poem-page { padding-left: 30px; }
 .poem-body { margin-top: 45px; font-family: var(--serif); font-size: var(--text-poem); line-height: 1.72; }
